@@ -1,0 +1,311 @@
+@{
+    ViewData["Title"] = "PWA Demo";
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 text-primary">🚀 PWA Demo</h1>
+        <p class="lead">Progressive Web App with .NET MVC</p>
+        
+        <!-- Install Button - Prominent -->
+        <div class="mt-4">
+            <button id="installBtn" class="btn btn-success btn-lg" style="display: none;">
+                📱 Install App
+            </button>
+            <p class="mt-2 text-muted">
+                <small>Or click the "Install" icon on the address bar →</small>
+            </p>
+        </div>
+    </div>
+
+    <!-- Simple Demo Features -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">✨ PWA Features</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="p-3 border rounded">
+                                <h3>📱</h3>
+                                <h6>Installable</h6>
+                                <small class="text-muted">Like native app</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="p-3 border rounded">
+                                <h3>🌐</h3>
+                                <h6>Offline</h6>
+                                <small class="text-muted">Works without internet</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="p-3 border rounded">
+                                <h3>🔔</h3>
+                                <h6>Notifications</h6>
+                                <small class="text-muted">Push notifications</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="p-3 border rounded">
+                                <h3>📲</h3>
+                                <h6>Responsive</h6>
+                                <small class="text-muted">All devices</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Task Demo -->
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>📝 Demo Features</h5>
+                </div>
+                <div class="card-body">
+                    <form id="taskForm" class="mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="title" placeholder="Enter task..." required>
+                            <button type="submit" class="btn btn-primary">Add</button>
+                        </div>
+                    </form>
+                    
+                    <!-- Test buttons for debugging -->
+                    <div class="mb-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="testAddTask()">Test Add Task</button>
+                        <button type="button" class="btn btn-sm btn-outline-info" onclick="checkNotificationStatus()">Check Notification Status</button>
+                    </div>
+                    
+                    <div id="tasksList">
+                        <div class="text-center text-muted">
+                            <p>📋 Tasks will appear here...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo Actions -->
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8 text-center">
+            <div class="btn-group" role="group">
+                <button class="btn btn-outline-primary" onclick="testNotification()">
+                    🔔 Test Notification
+                </button>
+                <button class="btn btn-outline-info" onclick="showOfflineInfo()">
+                    🌐 Demo Offline
+                </button>
+                <button class="btn btn-outline-success" onclick="showInfo()">
+                    ℹ️ PWA Info
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Check if app is already installed (variables are defined in site.js)
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            isInstalled = true;
+            document.getElementById('installBtn').style.display = 'none';
+        }
+
+        // PWA install functionality is handled in site.js
+
+        // Simple task management
+        document.addEventListener('DOMContentLoaded', function() {
+            const taskForm = document.getElementById('taskForm');
+            if (taskForm) {
+                taskForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const title = document.getElementById('title').value.trim();
+                    console.log('Form submitted with title:', title);
+                    if (title) {
+                        addTask(title);
+                        document.getElementById('title').value = '';
+                    } else {
+                        alert('Please enter a task title');
+                    }
+                });
+            } else {
+                console.error('Task form not found');
+            }
+        });
+
+        function addTask(title) {
+            console.log('Adding task:', title);
+            const tasksList = document.getElementById('tasksList');
+            
+            if (!tasksList) {
+                console.error('Tasks list container not found');
+                return;
+            }
+            
+            const taskId = Date.now();
+            
+            const taskElement = document.createElement('div');
+            taskElement.className = 'alert alert-light d-flex justify-content-between align-items-center mb-2';
+            taskElement.innerHTML = `
+                <span>📝 ${title}</span>
+                <button class="btn btn-sm btn-outline-danger" onclick="removeTask(${taskId})">Delete</button>
+            `;
+            taskElement.id = 'task-' + taskId;
+            
+            // Clear placeholder text if it exists
+            if (tasksList.children.length === 1 && tasksList.children[0].textContent.includes('Tasks will appear here')) {
+                tasksList.innerHTML = '';
+            }
+            
+            tasksList.appendChild(taskElement);
+            console.log('Task added to DOM');
+            showNotification('Task added: ' + title);
+        }
+
+        function removeTask(taskId) {
+            const taskElement = document.getElementById('task-' + taskId);
+            if (taskElement) {
+                taskElement.remove();
+                showNotification('Task deleted');
+            }
+        }
+
+        // Test function for debugging
+        function testAddTask() {
+            console.log('Test button clicked');
+            addTask('Test Task ' + Date.now());
+        }
+
+        // Check notification status
+        function checkNotificationStatus() {
+            console.log('Checking notification status...');
+            
+            if (!('Notification' in window)) {
+                alert('❌ Notifications are not supported in this browser');
+                return;
+            }
+
+            const permission = Notification.permission;
+            let message = '';
+            
+            switch(permission) {
+                case 'granted':
+                    message = '✅ Notifications are ENABLED and ready to use!';
+                    break;
+                case 'denied':
+                    message = '❌ Notifications are BLOCKED. Please enable in browser settings.';
+                    break;
+                case 'default':
+                    message = '⚠️ Notifications permission not requested yet.';
+                    break;
+            }
+            
+            alert(`🔔 Notification Status:\n\n${message}\n\nPermission: ${permission}\n\nClick "Test Notification" to request permission or send notification.`);
+            showNotification(`Notification status: ${permission}`);
+        }
+
+        // Simple demo functions
+        function testNotification() {
+            console.log('Test notification clicked');
+            
+            if (!('Notification' in window)) {
+                alert('❌ Notifications are not supported in this browser');
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                // Permission already granted, show notification
+                new Notification('🚀 PWA Demo', {
+                    body: 'This is a test notification from PWA Demo!',
+                    icon: '/icons/icon-192x192.png',
+                    badge: '/icons/icon-72x72.png'
+                });
+                showNotification('✅ Notification sent successfully!');
+            } else if (Notification.permission === 'default') {
+                // Request permission first
+                Notification.requestPermission().then(function(permission) {
+                    console.log('Notification permission:', permission);
+                    if (permission === 'granted') {
+                        new Notification('🚀 PWA Demo', {
+                            body: 'This is a test notification from PWA Demo!',
+                            icon: '/icons/icon-192x192.png',
+                            badge: '/icons/icon-72x72.png'
+                        });
+                        showNotification('✅ Notification permission granted and sent!');
+                    } else {
+                        showNotification('❌ Notification permission denied');
+                    }
+                });
+            } else {
+                // Permission denied
+                showNotification('❌ Notifications are blocked. Please enable in browser settings.');
+                alert('🔔 Notifications are blocked!\n\nTo enable:\n1. Click the lock icon in address bar\n2. Set Notifications to "Allow"\n3. Refresh the page');
+            }
+        }
+
+        function showOfflineInfo() {
+            alert('🌐 Offline Demo:\n\n1. Install the app first\n2. Turn off internet connection\n3. Open the app → still works!\n\nService Worker has cached all resources.');
+        }
+
+        function showInfo() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+            const info = `
+🚀 PWA Demo - Technical Information:
+
+✅ Service Worker: ${'serviceWorker' in navigator ? 'Yes' : 'No'}
+✅ Web App Manifest: ${document.querySelector('link[rel="manifest"]') ? 'Yes' : 'No'}
+✅ HTTPS/HTTP: ${location.protocol === 'https:' ? 'HTTPS' : 'HTTP (Dev)'}
+✅ Installable: ${deferredPrompt ? 'Can install' : 'Installed or not supported'}
+✅ Standalone Mode: ${isStandalone ? 'Yes (Installed)' : 'No'}
+
+📱 Install Methods:
+• Automatic: Click "Install App" button (if available)
+• Manual: Browser menu → "Install PWA Demo"
+• Chrome: Address bar install icon
+            `;
+            alert(info);
+        }
+
+        function showNotification(message) {
+            // Simple toast notification
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed top-0 end-0 m-3 alert alert-success';
+            toast.style.zIndex = '9999';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Request notification permission on page load
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                console.log('Requesting notification permission...');
+                Notification.requestPermission().then(function(permission) {
+                    console.log('Notification permission result:', permission);
+                    if (permission === 'granted') {
+                        showNotification('🔔 Notifications enabled! You can now test notifications.');
+                    } else {
+                        showNotification('🔔 Notifications disabled. You can enable them later.');
+                    }
+                });
+            } else if (Notification.permission === 'granted') {
+                showNotification('🔔 Notifications are already enabled!');
+            }
+        }
+
+        // Request permission after 3 seconds
+        setTimeout(requestNotificationPermission, 3000);
+
+        // Install button logic is handled in site.js
+    </script>
+}
